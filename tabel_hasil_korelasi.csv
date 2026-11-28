@@ -1,0 +1,4 @@
+Pasangan_Variabel,r,R_squared,t_stat,p_value,CI_95%,Kekuatan_Hubungan,Arah_Hubungan,Signifikansi
+Mobile Mean vs Fixed Mean,0.8758,0.767,26.5414,1.2608e-69,"[0.8406, 0.9036]",Sangat Kuat,Positif,Signifikan (p < 0.05)
+Mobile Median vs Fixed Median,0.8709,0.7585,25.9222,5.9770e-68,-,Sangat Kuat,Positif,Signifikan (p < 0.05)
+Jumlah Tes Mobile vs Kecepatan Mobile,-0.0743,0.0055,-1.09,2.7696e-01,-,Sangat Lemah / Tidak Berkorelasi,Negatif Lemah,Tidak Signifikan (p > 0.05)
