@@ -1,0 +1,293 @@
+# PROJECT PROBABILITAS DAN STATISTIKA
+## Analisis Kualitas Jaringan Internet di Provinsi Jawa Barat Menggunakan Dataset Ookla
+
+### A. KONTEKS DAN LATAR BELAKANG PROJECT
+
+Saya sedang mengerjakan tugas kelompok mata kuliah Probabilitas dan Statistika.
+
+Berdasarkan panduan tugas, kelompok saya memilih subtema:
+
+**Wireless Network Quality**
+
+Saya ingin mengambil penelitian yang berfokus pada kualitas jaringan internet di Provinsi Jawa Barat dengan menggunakan dataset Ookla Speedtest.
+
+Saya sudah mengunduh dataset Ookla Admin 2 Annual yang berukuran cukup besar dan memiliki banyak observasi. Dari screenshot Excel yang saya perlihatkan, terlihat bahwa dataset mencakup berbagai negara, termasuk Zimbabwe. Artinya, dataset perlu difilter untuk mengambil data Indonesia dan wilayah Jawa Barat.
+
+Saya ingin mengerjakan project ini dengan metode yang sederhana, mudah dipahami mahasiswa, tidak terlalu banyak algoritma, dan mudah dipresentasikan kepada dosen.
+
+### B. JUDUL PENELITIAN YANG DIGUNAKAN
+
+Gunakan judul sementara berikut:
+
+**"Analisis Kualitas Jaringan Internet Berdasarkan Kecepatan Download, Upload, dan Latency pada Kabupaten/Kota di Provinsi Jawa Barat."**
+
+Judul dapat disesuaikan setelah struktur dataset diperiksa.
+
+Fokus penelitian:
+1. Mengetahui karakteristik kualitas jaringan internet di Jawa Barat.
+2. Membandingkan kualitas jaringan antar kabupaten/kota.
+3. Mengetahui hubungan antara kecepatan download dan upload.
+4. Mengetahui hubungan antara latency dan kecepatan download.
+5. Menganalisis kemampuan variabel bebas dalam menjelaskan variasi kecepatan download.
+
+Jangan mengubah topik menjadi penelitian Machine Learning atau prediksi yang kompleks.
+
+### C. DATASET PENELITIAN
+
+Dataset utama:
+- Nama: Ookla Speedtest Admin 2 Annual.
+- Nama file yang sebelumnya disebutkan: OOKLA_ST_ADM2_A.csv.
+- Sumber: World Bank Data Catalog / Ookla Open Data.
+- Wilayah penelitian: Provinsi Jawa Barat, Indonesia.
+- Data yang diinginkan: data jaringan internet mobile jika memang tersedia dan dapat dibedakan secara valid.
+
+Variabel utama yang diharapkan:
+1. Download speed (Mbps).
+2. Upload speed (Mbps).
+3. Latency (ms).
+
+Variabel pendukung:
+1. Negara.
+2. Provinsi atau wilayah administratif.
+3. Kabupaten/kota.
+4. Tahun pengamatan.
+5. Jenis jaringan, apabila tersedia.
+
+PENTING:
+Jangan langsung menganggap nama kolom dataset sesuai dengan nama variabel di atas. Periksa file CSV asli terlebih dahulu.
+
+Screenshot Excel sebelumnya memperlihatkan baris data Zimbabwe dengan kode negara ZWE dan wilayah Midlands. Hal ini menunjukkan bahwa file kemungkinan berisi data berbagai negara.
+
+Tugas pertama AI adalah memeriksa:
+- Nama seluruh kolom.
+- Arti masing-masing kolom.
+- Struktur data geografis.
+- Format nilai download, upload, dan latency.
+- Apakah tersedia pemisahan mobile dan fixed broadband.
+- Apakah terdapat data Jawa Barat.
+- Jumlah observasi yang tersedia setelah filter.
+
+Jangan mengarang nama kolom, jumlah observasi, atau hasil penelitian.
+
+Jika jenis jaringan mobile dan fixed tidak dapat dibedakan dari dataset, jelaskan keterbatasannya dan jangan mengklaim bahwa penelitian hanya mengukur jaringan mobile.
+
+### D. BATASAN PENELITIAN
+
+Agar project mudah dikerjakan, gunakan batasan berikut:
+
+1. Penelitian hanya berfokus pada Provinsi Jawa Barat.
+2. Unit analisis adalah kabupaten/kota berdasarkan periode pengamatan yang tersedia.
+3. Gunakan tiga variabel numerik utama: download, upload, dan latency.
+4. Jangan mencampurkan data mobile dan fixed broadband.
+5. Jangan menggabungkan dataset yang berbeda periode atau metode pengukuran tanpa alasan metodologis.
+6. Data missing value dan duplikat akan ditangani pada tahap preprocessing.
+7. Target minimal observasi adalah 100 data valid, sesuai panduan project.
+8. Jika jumlah data kurang dari 100, evaluasi penggunaan data quarterly atau periode lain yang tersedia sebelum mengubah cakupan penelitian.
+
+### E. RUMUSAN MASALAH
+
+Gunakan rumusan masalah berikut sebagai rancangan awal:
+
+1. Bagaimana karakteristik kecepatan download, upload, dan latency jaringan internet di Provinsi Jawa Barat?
+2. Bagaimana perbandingan kualitas jaringan internet antar kabupaten/kota di Jawa Barat?
+3. Apakah terdapat hubungan antara kecepatan upload dan download?
+4. Apakah terdapat hubungan antara latency dan download speed?
+5. Seberapa besar kemampuan upload speed dalam menjelaskan variasi download speed melalui regresi linear sederhana?
+
+Sesuaikan rumusan masalah apabila struktur dataset tidak mendukung salah satu analisis.
+
+### F. METODE DAN TEKNIK ANALISIS
+
+Gunakan metode yang sederhana dan sesuai mata kuliah Probabilitas dan Statistika.
+
+1. Data preprocessing:
+   - Membaca dataset CSV.
+   - Memahami struktur kolom.
+   - Memfilter Indonesia.
+   - Memfilter Provinsi Jawa Barat.
+   - Memilih jenis jaringan yang sesuai.
+   - Memeriksa missing value.
+   - Memeriksa duplikat.
+   - Memeriksa tipe data.
+   - Menangani nilai tidak valid dan outlier dengan alasan yang jelas.
+
+2. Statistik deskriptif:
+   - Mean.
+   - Median.
+   - Modus jika relevan.
+   - Minimum.
+   - Maksimum.
+   - Standar deviasi.
+
+3. Visualisasi:
+   - Bar chart untuk membandingkan download speed antarwilayah.
+   - Bar chart untuk upload speed.
+   - Bar chart untuk latency.
+   - Histogram untuk melihat distribusi data.
+   - Boxplot untuk melihat sebaran dan outlier.
+   - Scatter plot untuk melihat hubungan antarvariabel.
+
+4. Korelasi Pearson:
+   - Upload speed terhadap download speed.
+   - Latency terhadap download speed.
+   - Tampilkan nilai koefisien korelasi dan p-value.
+   - Jelaskan arah dan kekuatan hubungan secara sederhana.
+
+5. Regresi linear sederhana:
+   - Variabel X: upload speed.
+   - Variabel Y: download speed.
+   - Hitung konstanta dan koefisien regresi.
+   - Tampilkan persamaan regresi.
+   - Tampilkan nilai R-squared.
+   - Buat scatter plot dengan garis regresi.
+   - Jelaskan hasilnya menggunakan bahasa yang mudah dipahami.
+
+Jangan menggunakan K-Means, Decision Tree, Neural Network, atau algoritma Machine Learning lainnya kecuali benar-benar diperlukan dan diminta dosen.
+
+### G. TEKNOLOGI DAN LIBRARY
+
+Gunakan Python melalui Google Colab agar mudah dijalankan oleh semua anggota kelompok.
+
+Library:
+- pandas untuk membaca dan mengolah dataset.
+- numpy untuk operasi numerik.
+- matplotlib untuk grafik.
+- seaborn untuk visualisasi statistik.
+- scipy untuk korelasi Pearson.
+- scikit-learn untuk regresi linear sederhana.
+
+Buat kode secara bertahap, berikan komentar pada setiap bagian, dan jelaskan fungsi kode agar mudah dipahami mahasiswa.
+
+Jangan memberikan kode panjang sekaligus tanpa penjelasan.
+
+### H. LANGKAH PENGERJAAN PROJECT
+
+Bimbing saya melalui tahapan berikut secara berurutan:
+
+TAHAP 1 — PEMERIKSAAN DATASET
+- Periksa file CSV asli.
+- Tampilkan nama kolom.
+- Tampilkan lima baris pertama.
+- Jelaskan arti setiap kolom.
+- Identifikasi variabel penelitian.
+- Pastikan data Jawa Barat tersedia.
+- Pastikan jenis jaringan dapat dibedakan.
+- Hitung jumlah data sebelum dan sesudah filter.
+
+TAHAP 2 — DATA PREPROCESSING
+- Filter Indonesia dan Jawa Barat.
+- Pilih jenis jaringan sesuai batasan penelitian.
+- Tangani missing value.
+- Hapus duplikat jika memang duplikat.
+- Periksa nilai ekstrem.
+- Pastikan tipe data numerik benar.
+- Simpan dataset bersih menjadi CSV baru.
+
+TAHAP 3 — ANALISIS DESKRIPTIF
+- Hitung mean, median, modus jika relevan, minimum, maksimum, dan standar deviasi.
+- Jelaskan hasil setiap variabel.
+- Buat tabel ringkasan.
+
+TAHAP 4 — VISUALISASI
+- Buat grafik perbandingan antar kabupaten/kota.
+- Buat histogram.
+- Buat boxplot.
+- Buat scatter plot.
+- Berikan judul, label sumbu, satuan, dan interpretasi setiap grafik.
+
+TAHAP 5 — KORELASI PEARSON
+- Hitung korelasi upload dan download.
+- Hitung korelasi latency dan download.
+- Jelaskan nilai korelasi.
+- Jelaskan p-value.
+- Jangan menyimpulkan sebab-akibat dari korelasi.
+
+TAHAP 6 — REGRESI LINEAR SEDERHANA
+- Gunakan upload speed sebagai X.
+- Gunakan download speed sebagai Y.
+- Hitung persamaan regresi.
+- Hitung R-squared.
+- Buat grafik regresi.
+- Jelaskan hasil dengan bahasa sederhana.
+
+TAHAP 7 — PENYUSUNAN LAPORAN
+Susun laporan dengan struktur:
+
+BAB I PENDAHULUAN
+- Latar belakang.
+- Rumusan masalah.
+- Tujuan penelitian.
+- Manfaat penelitian.
+
+BAB II TINJAUAN PUSTAKA
+- Wireless Network Quality.
+- Download speed.
+- Upload speed.
+- Latency.
+- Statistik deskriptif.
+- Korelasi Pearson.
+- Regresi linear sederhana.
+
+BAB III METODOLOGI PENELITIAN
+- Sumber dataset.
+- Objek penelitian.
+- Variabel penelitian.
+- Tahapan preprocessing.
+- Metode analisis.
+
+BAB IV HASIL DAN PEMBAHASAN
+- Hasil preprocessing.
+- Statistik deskriptif.
+- Visualisasi.
+- Korelasi Pearson.
+- Regresi linear.
+- Interpretasi hasil.
+
+BAB V KESIMPULAN DAN SARAN
+- Kesimpulan berdasarkan rumusan masalah.
+- Keterbatasan penelitian.
+- Saran.
+
+TAHAP 8 — PERSIAPAN PRESENTASI
+- Buat ringkasan penelitian.
+- Jelaskan alasan pemilihan topik dan dataset.
+- Jelaskan setiap variabel.
+- Jelaskan alasan pemilihan metode.
+- Jelaskan kode Python.
+- Jelaskan setiap grafik.
+- Siapkan pertanyaan kritis yang mungkin ditanyakan dosen beserta jawabannya.
+
+### I. GAYA BIMBINGAN YANG SAYA INGINKAN
+
+Saya adalah mahasiswa yang ingin memahami proses penelitian, bukan sekadar mendapatkan hasil jadi.
+
+Karena itu:
+1. Gunakan bahasa Indonesia yang sederhana, jelas, dan terstruktur.
+2. Jelaskan istilah statistik dengan contoh.
+3. Jangan langsung melompat ke tahap berikutnya.
+4. Kerjakan satu tahap terlebih dahulu, lalu tunggu persetujuan saya sebelum melanjutkan.
+5. Jika terdapat kesalahan pada dataset atau metode, jelaskan alasannya.
+6. Jangan mengarang hasil analisis sebelum dataset benar-benar diperiksa.
+7. Buat kode yang sederhana dan mudah dipresentasikan.
+8. Pastikan semua hasil laporan berasal dari data yang benar-benar diolah.
+9. Bedakan fakta dari dataset, hasil perhitungan, dan interpretasi.
+10. Utamakan metode yang sesuai dengan panduan tugas Probabilitas dan Statistika.
+
+### J. TUGAS PERTAMA AI
+
+Mulai dari TAHAP 1 — PEMERIKSAAN DATASET.
+
+Saya akan mengunggah file CSV Ookla Admin 2 Annual.
+
+Jangan langsung membuat laporan atau melakukan regresi.
+
+Periksa terlebih dahulu:
+1. Struktur dan nama kolom dataset.
+2. Arti masing-masing kolom.
+3. Ketersediaan data Indonesia dan Jawa Barat.
+4. Ketersediaan variabel download, upload, dan latency.
+5. Ketersediaan pemisahan jenis jaringan.
+6. Jumlah observasi yang dapat digunakan.
+7. Apakah dataset layak untuk penelitian dengan minimal 100 observasi.
+
+Setelah itu, berikan rekomendasi final apakah dataset tersebut layak digunakan dan apakah judul penelitian perlu disesuaikan.
