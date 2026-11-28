@@ -1,0 +1,3 @@
+Variabel,N,Mean (Taksiran Titik),Standar Deviasi (s),Varians (s²),Standar Error (SE),CI 95% Lower,CI 95% Upper,CI 99% Lower,CI 99% Upper
+Mobile Broadband Download (Mbps),216,26.43,13.55,183.58,0.922,24.61,28.25,24.04,28.83
+Fixed Broadband Download (Mbps),216,31.15,18.92,358.02,1.287,28.61,33.69,27.8,34.5

@@ -1,0 +1,2 @@
+Uji_Statistik,H0,H1,Rata_rata_Selisih_Mbps,t_stat,df,p_value,Cohen_d,Tingkat_Signifikansi,Keputusan,Kesimpulan
+Paired Sample t-test (Fixed vs Mobile),μ_fixed - μ_mobile = 0,μ_fixed - μ_mobile > 0,4.72,7.2067,215,4.7866e-12,0.4904,α = 0.05,Tolak H0,Kecepatan Fixed Broadband secara signifikan lebih tinggi dibanding Mobile Broadband (p < 0.001)
