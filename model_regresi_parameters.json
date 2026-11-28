@@ -1,0 +1,12 @@
+{
+    "nama_model": "Simple Linear Regression (Ookla Speedtest Jawa Barat)",
+    "persamaan": "Y = -0.9905 + 1.1995 * X",
+    "intercept_a": -0.9905495458728062,
+    "slope_b": 1.199470318644892,
+    "r2_train": 0.7271248514702693,
+    "r2_test": 0.8722371810295044,
+    "mae_test": 5.933349266185655,
+    "rmse_test": 7.704149030081286,
+    "n_train": 172,
+    "n_test": 44
+}

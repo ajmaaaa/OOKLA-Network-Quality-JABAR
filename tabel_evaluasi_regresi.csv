@@ -1,0 +1,3 @@
+Dataset,Observasi,R2,MAE,RMSE
+Training (80%),172,0.7271,6.6234,9.4582
+Testing (20%),44,0.8722,5.9333,7.7041
