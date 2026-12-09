@@ -1,0 +1,22 @@
+[client]
+toolbarMode = "viewer"
+
+[theme]
+base = "light"
+primaryColor = "#253d39"
+backgroundColor = "#faf9f6"
+secondaryBackgroundColor = "#f0eeea"
+textColor = "#232422"
+font = "system-ui, sans-serif"
+borderColor = "#c9c6bf"
+baseRadius = "small"
+showWidgetBorder = true
+showSidebarBorder = false
+headingFontSizes = ["2.5rem", "1.75rem", "1.2rem", "1.05rem", "1rem", "0.9rem"]
+headingFontWeights = [650, 650, 650, 650, 650, 650]
+
+[theme.sidebar]
+backgroundColor = "#253d39"
+secondaryBackgroundColor = "#3a544d"
+textColor = "#faf9f6"
+primaryColor = "#d4e7dc"
