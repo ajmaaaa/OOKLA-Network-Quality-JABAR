@@ -7,6 +7,9 @@ Studi Kasus: 27 Kabupaten/Kota di Provinsi Jawa Barat (Dataset Ookla Speedtest)
 import os
 import json
 import pickle
+from base64 import b64encode
+from math import ceil
+from pathlib import Path
 import pandas as pd
 import numpy as np
 import streamlit as st
@@ -16,9 +19,8 @@ import seaborn as sns
 # Konfigurasi Halaman Streamlit
 st.set_page_config(
     page_title="Prediksi Kualitas Jaringan Internet Jabar",
-    page_icon="📶",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="auto"
 )
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -41,6 +43,85 @@ def load_model_params():
             return json.load(f)
     return None
 
+
+def _prediction_chart(data, slope, intercept, speed, prediction, actual):
+    x_data = data["kecepatan_mobile_mean"]
+    y_data = data["kecepatan_fixed_mean"]
+    step = 25
+    x_max = step * ceil(max(x_data.max(), speed, 100) / step)
+    y_max = step * ceil(max(y_data.max(), intercept + slope * x_max, prediction) / step)
+    left, right, top, bottom = 42, 460, 12, 180
+
+    def x(value):
+        return left + value / x_max * (right - left)
+
+    def y(value):
+        return bottom - value / y_max * (bottom - top)
+
+    y_ticks = "".join(
+        f'<path class="plot-grid" d="M{left} {y(tick):g}H{right}"/>'
+        f'<text x="{left - 8}" y="{y(tick):g}" text-anchor="end" dominant-baseline="middle">{tick}</text>'
+        for tick in range(0, y_max + 1, step)
+    )
+    x_ticks = "".join(
+        f'<text x="{x(tick):g}" y="{bottom + 20}" text-anchor="middle">{tick}</text>'
+        for tick in range(0, x_max + 1, step)
+    )
+    observations = "".join(
+        f'<circle cx="{x(mobile):.2f}" cy="{y(fixed):.2f}" r="2.2"/>'
+        for mobile, fixed in zip(x_data, y_data)
+    )
+    mark_x, mark_y = x(speed), y(prediction)
+    actual_mark = ""
+    if actual is not None:
+        actual_y = y(actual)
+        actual_mark = (
+            f'<path class="plot-gap" d="M{mark_x:.2f} {mark_y:.2f}V{actual_y:.2f}"/>'
+            f'<circle class="plot-actual" cx="{mark_x:.2f}" cy="{actual_y:.2f}" r="5"/>'
+        )
+
+    # st.html sanitizes inline SVG, so render the standalone plot as an image.
+    svg = f"""
+    <svg xmlns="http://www.w3.org/2000/svg" width="480" height="208" viewBox="0 0 480 208">
+        <style>
+            text {{ font: 13px system-ui, sans-serif; fill: #525852; }}
+            .plot-grid {{ stroke: #e2e3dc; }}
+            .plot-trend {{ stroke: #253d39; stroke-width: 1.75; }}
+            .plot-gap {{ stroke: #253d39; stroke-dasharray: 2 2; }}
+            .plot-observations {{ fill: #8ba69a; }}
+            .plot-predicted {{ fill: #253d39; stroke: #fffefb; stroke-width: 1.5; }}
+            .plot-actual {{ fill: #fffefb; stroke: #253d39; stroke-width: 1.5; }}
+        </style>
+        {y_ticks}{x_ticks}
+        <g class="plot-observations">{observations}</g>
+        <path class="plot-trend" d="M{x(max(0, -intercept / slope)):.2f} {y(max(0, intercept)):.2f}L{right} {y(intercept + slope * x_max):.2f}"/>
+        {actual_mark}
+        <circle class="plot-predicted" cx="{mark_x:.2f}" cy="{mark_y:.2f}" r="5"/>
+    </svg>
+    """
+    image = b64encode(svg.encode()).decode("ascii")
+
+    return f"""
+    <figure id="grafik-prediksi" class="prediction-figure">
+        <figcaption>
+            <h3>Grafik prediksi</h3>
+            <p>{len(data)} pengukuran Ookla Speedtest di Jawa Barat</p>
+            <ul class="plot-legend">
+                <li><i class="plot-dot"></i> Pengukuran historis</li>
+                <li><i class="plot-line"></i> Model regresi</li>
+                <li><i class="plot-predicted"></i> Prediksi saat ini</li>
+                {'<li><i class="plot-actual"></i> Fixed terukur</li>' if actual is not None else ''}
+            </ul>
+        </figcaption>
+        <div class="plot-area">
+            <p>Fixed broadband (Mbps)</p>
+            <img src="data:image/svg+xml;base64,{image}" width="480" height="208"
+                 alt="Diagram pencar kecepatan unduh mobile dan fixed, dengan garis regresi dan posisi prediksi saat ini">
+            <p>Mobile (Mbps)</p>
+        </div>
+    </figure>
+    """
+
 df = load_data()
 params = load_model_params()
 
@@ -50,127 +131,134 @@ if os.path.exists(MODEL_PKL_PATH):
 else:
     model = None
 
-# Header Aplikasi
-st.title("📶 Dashboard Analisis & Prediksi Kualitas Jaringan Internet")
-st.subheader("Provinsi Jawa Barat (Studi Kasus: 27 Kabupaten/Kota)")
-st.markdown("""
-**Mata Kuliah**: Probabilitas dan Statistika (INF12107) • **Program Studi**: Teknik Informatika  
-Aplikasi ini mendemonstrasikan hasil pengolahan data, pengujian hipotesis korelasi, pemodelan **Regresi Linear Sederhana**, serta pengujian performa **Data Training (80%) vs Testing (20%)**.
-""")
-st.divider()
+st.html(Path(BASE_DIR) / ".streamlit" / "dashboard.css")
 
-# Sidebar Navigasi
-st.sidebar.image("https://img.icons8.com/color/96/000000/speed.png", width=80)
-st.sidebar.title("Navigasi Menu")
-menu = st.sidebar.radio(
-    "Pilih Menu:",
-    [
-        "🚀 1. Kalkulator & Prediksi Interaktif",
-        "🧠 2. Logika Training & Testing (Model)",
-        "📊 3. Statistik Deskriptif & Korelasi",
-        "🎲 4. Simulasi Probabilitas & Uji Hipotesis",
-        "🖼️ 5. Galeri Visualisasi (EDA & Simulasi)"
-    ]
+st.html("""
+<header class="dashboard-intro">
+    <div>
+        <p class="dashboard-kicker">Ookla Speedtest</p>
+        <h1>Kualitas jaringan internet</h1>
+    </div>
+    <p class="dashboard-scope">Jawa Barat <span>27 kabupaten dan kota</span></p>
+</header>
+""")
+
+st.sidebar.html("""
+<div class="sidebar-brand">
+    <p>Analisis Ookla</p>
+    <p>Jawa Barat</p>
+</div>
+""")
+PREDIKSI, EVALUASI, STATISTIK, PROBABILITAS, GALERI = (
+    "Kalkulator prediksi",
+    "Evaluasi model",
+    "Statistik dan korelasi",
+    "Probabilitas dan hipotesis",
+    "Galeri grafik",
 )
-
-st.sidebar.markdown("---")
-st.sidebar.info(r"""
-**Spesifikasi Model:**
-- **Variabel X**: Kecepatan Download Mobile (Mbps)
-- **Variabel Y**: Kecepatan Download Fixed (Mbps)
-- **Persamaan**: $Y = -0.9905 + 1.1995 \cdot X$
-- **Akurasi Uji ($R^2$)**: **87.22%**
-- **Margin Error (MAE)**: **± 5.93 Mbps**
-""")
+menu = st.sidebar.radio(
+    "Halaman", (PREDIKSI, EVALUASI, STATISTIK, PROBABILITAS, GALERI),
+    width="stretch",
+)
 
 # ==============================================================================
 # MENU 1: KALKULATOR & PREDIKSI INTERAKTIF
 # ==============================================================================
-if menu == "🚀 1. Kalkulator & Prediksi Interaktif":
-    st.header("🎯 Kalkulator Prediksi Kecepatan Fixed Broadband")
-    st.write("Gunakan menu ini untuk mensimulasikan logika model regresi linear dalam memprediksi kecepatan *Fixed Broadband* berdasarkan kecepatan *Mobile Broadband*.")
-    
+if menu == PREDIKSI:
+    st.header(PREDIKSI)
+
     col_input, col_result = st.columns([1, 1.2], gap="large")
     
     with col_input:
-        st.subheader("1. Masukkan Parameter Input")
+        st.subheader("Data masukan")
         mode_input = st.radio(
-            "Pilih Mode Pengujian:",
-            ["Pilih Berdasarkan Data Riil Kabupaten/Kota", "Input Kecepatan Kustom Bebas"]
+            "Sumber data",
+            ["Data kabupaten/kota", "Kecepatan kustom"],
+            horizontal=True,
         )
         
-        if mode_input == "Pilih Berdasarkan Data Riil Kabupaten/Kota" and df is not None:
-            kab_pilihan = st.selectbox("Pilih Kabupaten/Kota di Jawa Barat:", sorted(df['kabupaten_kota'].unique()))
-            df_kab = df[df['kabupaten_kota'] == kab_pilihan].sort_values('tahun')
-            tahun_pilihan = st.selectbox("Pilih Tahun Pengamatan:", sorted(df_kab['tahun'].unique(), reverse=True))
+        if mode_input == "Data kabupaten/kota" and df is not None:
+            with st.container(key="prediction-filters"):
+                region, period = st.columns([1.65, 1])
+                kab_pilihan = region.selectbox("Kabupaten/kota", sorted(df['kabupaten_kota'].unique()))
+                df_kab = df[df['kabupaten_kota'] == kab_pilihan].sort_values('tahun')
+                tahun_pilihan = period.selectbox("Tahun", sorted(df_kab['tahun'].unique(), reverse=True))
             
             row_selected = df_kab[df_kab['tahun'] == tahun_pilihan].iloc[0]
             input_speed = float(row_selected['kecepatan_mobile_mean'])
             actual_fixed = float(row_selected['kecepatan_fixed_mean'])
-            st.metric(label=f"Kecepatan Mobile Aktual ({kab_pilihan} - {tahun_pilihan})", value=f"{input_speed:.2f} Mbps")
-            st.metric(label="Kecepatan Fixed Riil di Lapangan", value=f"{actual_fixed:.2f} Mbps")
+            st.html(f"""
+            <dl class="reading-grid reading-grid--observed">
+                <div><dt>Mobile terukur</dt><dd>{input_speed:.2f} Mbps</dd></div>
+                <div><dt>Fixed terukur</dt><dd>{actual_fixed:.2f} Mbps</dd></div>
+            </dl>
+            """)
         else:
             actual_fixed = None
             input_speed = st.slider(
-                "Tentukan Kecepatan Mobile Broadband (Mbps):",
+                "Kecepatan unduh mobile (Mbps)",
                 min_value=5.0,
                 max_value=100.0,
                 value=25.0,
                 step=0.5
             )
-            st.caption(f"Input saat ini: **{input_speed} Mbps**")
 
-    with col_result:
-        st.subheader("2. Hasil Perhitungan Logika Model")
-        
         # Rumus: Y = a + b * X
         a = params['intercept_a'] if params else -0.9905
         b = params['slope_b'] if params else 1.1995
         pred_fixed = a + b * input_speed
-        
-        # Status Kecepatan
+        mae = params["mae_test"]
+
+        with st.expander("Rumus dan galat model"):
+            st.latex(rf"\hat{{Y}} = {a:.4f} + {b:.4f} \cdot X")
+            st.latex(rf"\hat{{Y}} = ({a:.4f}) + ({b:.4f}) \times ({input_speed:.2f}) = \mathbf{{{pred_fixed:.2f}\text{{ Mbps}}}}")
+            st.caption(f"MAE pada data uji: {mae:.2f} Mbps")
+
+    with col_result:
+        st.subheader("Hasil prediksi")
+
         if pred_fixed < 20:
             kategori = "Cukup / Standar Rendah"
-            warna = "orange"
         elif pred_fixed < 40:
             kategori = "Sedang / Memadai"
-            warna = "blue"
         elif pred_fixed < 70:
-            kategori = "Cepat (High Speed)"
-            warna = "green"
+            kategori = "Cepat"
         else:
-            kategori = "Sangat Cepat (Ultra High Speed)"
-            warna = "purple"
-            
-        st.markdown(f"""
-        <div style="background-color: #f8f9fa; border-left: 6px solid #28a745; padding: 20px; border-radius: 8px;">
-            <h4 style="margin:0; color: #495057;">Hasil Prediksi Kecepatan Fixed Broadband:</h4>
-            <h1 style="margin: 10px 0; color: #28a745; font-size: 42px;">{pred_fixed:.2f} <span style="font-size:22px;">Mbps</span></h1>
-            <p style="margin:0; font-size: 16px;">Kategori: <strong style="color: {warna};">{kategori}</strong></p>
+            kategori = "Sangat Cepat"
+
+        st.html(f"""
+        <div class="prediction-result">
+            <div>
+                <p class="dashboard-kicker">Unduh fixed broadband</p>
+                <p class="prediction-value">{pred_fixed:.2f} <span>Mbps</span></p>
+            </div>
+            <div class="prediction-range">
+                <p><strong>{kategori}</strong></p>
+                <p>{max(0, pred_fixed - mae):.2f}–{pred_fixed + mae:.2f} Mbps</p>
+                <p class="prediction-range-label">Prediksi ± MAE uji</p>
+            </div>
         </div>
-        """, unsafe_allow_html=True)
-        
-        st.markdown("#### Rincian Logika Perhitungan Matematis:")
-        st.latex(rf"\hat{{Y}} = a + b \cdot X")
-        st.latex(rf"\hat{{Y}} = ({a:.4f}) + ({b:.4f}) \times ({input_speed:.2f}) = \mathbf{{{pred_fixed:.2f}\text{{ Mbps}}}}")
-        
-        st.write(f"Rentang Toleransi Error Pengujian (MAE): **± {params['mae_test']:.2f} Mbps**")
-        st.write(f"Interval Estimasi Wajar: **{max(0, pred_fixed - params['mae_test']):.2f} Mbps** s.d. **{pred_fixed + params['mae_test']:.2f} Mbps**")
-        
+        """)
+
+        if df is not None:
+            st.html(_prediction_chart(df, b, a, input_speed, pred_fixed, actual_fixed))
+
         if actual_fixed is not None:
             selisih = abs(pred_fixed - actual_fixed)
-            st.divider()
-            col_a, col_b = st.columns(2)
-            col_a.metric("Nilai Riil Lapangan", f"{actual_fixed:.2f} Mbps")
-            col_b.metric("Selisih Galat (Error)", f"{selisih:.2f} Mbps", delta=f"{actual_fixed - pred_fixed:.2f}", delta_color="inverse")
             akurasi_kasus = max(0, 100 - (selisih / actual_fixed * 100))
-            st.success(f"Akurasi tebakan pada wilayah ini: **{akurasi_kasus:.1f}%**")
+            st.html(f"""
+            <dl class="reading-grid">
+                <div><dt>Galat absolut</dt><dd>{selisih:.2f} Mbps</dd></div>
+                <div><dt>Aktual − prediksi</dt><dd>{actual_fixed - pred_fixed:+.2f} Mbps</dd></div>
+                <div><dt>Kecocokan estimasi</dt><dd>{akurasi_kasus:.1f}%</dd></div>
+            </dl>
+            """)
 
 # ==============================================================================
 # MENU 2: LOGIKA TRAINING & TESTING (MODEL EVALUATION)
 # ==============================================================================
-elif menu == "🧠 2. Logika Training & Testing (Model)":
-    st.header("🧠 Pembagian Data Training & Testing (Train-Test Split)")
+elif menu == EVALUASI:
+    st.header(EVALUASI)
     st.write("""
     Dataset 216 observasi dibagi menjadi **80% Data Latih (Training)** dan **20% Data Uji (Testing)** 
     menggunakan `train_test_split(..., test_size=0.20, random_state=42)` untuk melatih model dan menguji kemampuannya pada data independen.
@@ -226,10 +314,10 @@ elif menu == "🧠 2. Logika Training & Testing (Model)":
 # ==============================================================================
 # MENU 3: STATISTIK DESKRIPTIF & KORELASI
 # ==============================================================================
-elif menu == "📊 3. Statistik Deskriptif & Korelasi":
-    st.header("📊 Hasil Analisis Statistik Deskriptif & Korelasi Pearson")
-    
-    tab_stat, tab_corr = st.tabs(["📋 Statistik Deskriptif Lengkap", "🔗 Korelasi Pearson"])
+elif menu == STATISTIK:
+    st.header(STATISTIK)
+
+    tab_stat, tab_corr = st.tabs(["Statistik deskriptif", "Korelasi Pearson"])
     
     with tab_stat:
         st.subheader("Ringkasan Statistik Deskriptif (216 Observasi Jawa Barat)")
@@ -265,8 +353,8 @@ elif menu == "📊 3. Statistik Deskriptif & Korelasi":
 # ==============================================================================
 # MENU 4: SIMULASI PROBABILITAS & UJI HIPOTESIS
 # ==============================================================================
-elif menu == "🎲 4. Simulasi Probabilitas & Uji Hipotesis":
-    st.header("🎲 Karakteristik Probabilitas, Simulasi Monte Carlo & Uji Hipotesis")
+elif menu == PROBABILITAS:
+    st.header(PROBABILITAS)
     st.write("""
     Bagian ini menyajikan analisis karakteristik distribusi probabilitas, estimasi selang kepercayaan (*confidence interval*) 
     parameter populasi, simulasi numerik Monte Carlo, serta pengujian hipotesis komparatif antara mobile broadband dan fixed broadband.
@@ -331,8 +419,8 @@ elif menu == "🎲 4. Simulasi Probabilitas & Uji Hipotesis":
 # ==============================================================================
 # MENU 5: GALERI VISUALISASI (EDA & SIMULASI)
 # ==============================================================================
-elif menu == "🖼️ 5. Galeri Visualisasi (EDA & Simulasi)":
-    st.header("🖼️ Galeri Visualisasi Lengkap (EDA, Model & Simulasi)")
+elif menu == GALERI:
+    st.header(GALERI)
     st.write("Visualisasi resolusi tinggi (300 DPI) mencakup seluruh tahapan analisis dari eksplorasi, model regresi, hingga simulasi probabilitas.")
     
     pilihan_grafik = st.selectbox(
@@ -369,7 +457,11 @@ elif menu == "🖼️ 5. Galeri Visualisasi (EDA & Simulasi)":
     if os.path.exists(fpath):
         st.image(fpath, caption=caption, use_container_width=True)
     else:
-        st.warning(f"File {fname} belum ditemukan.")
+        st.write(f"Grafik belum tersedia: {fname}")
 
-st.divider()
-st.caption("Project Probabilitas dan Statistika (INF12107) • Teknik Informatika • Dibuat menggunakan Python & Streamlit")
+st.html("""
+<footer class="dashboard-footer">
+    <span>Probabilitas dan Statistika (INF12107)</span>
+    <span>Teknik Informatika</span>
+</footer>
+""")
