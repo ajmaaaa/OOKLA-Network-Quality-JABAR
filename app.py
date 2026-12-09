@@ -264,49 +264,47 @@ elif menu == EVALUASI:
     menggunakan `train_test_split(..., test_size=0.20, random_state=42)` untuk melatih model dan menguji kemampuannya pada data independen.
     """)
     
-    # Metrik Card
     m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Total Sampel (Jawa Barat)", f"{params['n_train'] + params['n_test']} Data", "100%")
-    m2.metric("Data Training (80%)", f"{params['n_train']} Data", "Untuk Melatih Model")
-    m3.metric("Data Testing (20%)", f"{params['n_test']} Data", "Uji Independen")
-    m4.metric("R² Data Testing", f"{params['r2_test']*100:.2f}%", "+ Sangat Akurat")
-    
-    st.divider()
-    
-    col_kiri, col_kanan = st.columns([1, 1], gap="large")
-    
+    m1.metric("Total observasi", f"{params['n_train'] + params['n_test']}")
+    m2.metric("Data latih (80%)", f"{params['n_train']}")
+    m3.metric("Data uji (20%)", f"{params['n_test']}")
+    m4.metric("R² data uji", f"{params['r2_test']*100:.2f}%")
+
+    st.subheader("Performa pada data latih dan uji")
+    eval_table = pd.DataFrame([
+        (
+            "R²",
+            f"{params['r2_train']:.4f} ({params['r2_train']*100:.2f}%)",
+            f"{params['r2_test']:.4f} ({params['r2_test']*100:.2f}%)",
+            "Proporsi variansi yang dijelaskan",
+        ),
+        (
+            "MAE",
+            "6.62 Mbps",
+            f"{params['mae_test']:.2f} Mbps",
+            "Rata-rata galat absolut",
+        ),
+        (
+            "RMSE",
+            "9.46 Mbps",
+            f"{params['rmse_test']:.2f} Mbps",
+            "Akar rata-rata kuadrat galat",
+        ),
+    ], columns=["Metrik", "Latih (80%)", "Uji (20%)", "Keterangan"])
+    with st.container(key="evaluation-table"):
+        st.table(eval_table, border="horizontal", hide_index=True)
+
+    col_kiri, col_kanan = st.columns([1, 1.35], gap="large")
     with col_kiri:
-        st.subheader("Tabel Evaluasi Model (Performa Komparatif)")
-        eval_table = pd.DataFrame([
-            {
-                "Komponen Uji": "R-Squared (R²)",
-                "Data Training (80%)": f"{params['r2_train']:.4f} ({params['r2_train']*100:.2f}%)",
-                "Data Testing (20%)": f"{params['r2_test']:.4f} ({params['r2_test']*100:.2f}%)",
-                "Keterangan": "Kemampuan menjelaskan variansi"
-            },
-            {
-                "Komponen Uji": "MAE (Mean Absolute Error)",
-                "Data Training (80%)": "6.62 Mbps",
-                "Data Testing (20%)": f"{params['mae_test']:.2f} Mbps",
-                "Keterangan": "Rata-rata selisih galat absolut"
-            },
-            {
-                "Komponen Uji": "RMSE (Root Mean Sq Error)",
-                "Data Training (80%)": "9.46 Mbps",
-                "Data Testing (20%)": f"{params['rmse_test']:.2f} Mbps",
-                "Keterangan": "Sensitivitas terhadap galat kuadrat"
-            }
-        ])
-        st.table(eval_table)
-        
         st.markdown("""
         **Evaluasi Kinerja dan Stabilitas Model:**
-        - **Bebas Overfitting**: Nilai $R^2$ pada data testing (**87.22%**) tidak anjlok dibandingkan data training (**72.71%**).
-        - **Generalisasi Model Terbukti**: Rata-rata margin kesalahan tebakan (MAE) pada data pengujian baru hanya **5.93 Mbps**, membuktikan logika model regresi ini sangat handal dan stabil.
+
+        1. **Bebas Overfitting**: Nilai $R^2$ pada data testing (**87.22%**) tidak anjlok dibandingkan data training (**72.71%**).
+        2. **Generalisasi Model Terbukti**: Rata-rata margin kesalahan tebakan (MAE) pada data pengujian baru hanya **5.93 Mbps**, membuktikan logika model regresi ini sangat handal dan stabil.
         """)
         
     with col_kanan:
-        st.subheader("Visualisasi Garis Regresi: Training vs Testing")
+        st.subheader("Sebaran data dan garis regresi")
         img_reg_path = os.path.join(VIS_DIR, '07_model_regresi_train_test.png')
         if os.path.exists(img_reg_path):
             st.image(img_reg_path, caption="Grafik Sebaran Data Training (Biru), Data Testing (Oranye), dan Garis Regresi Model (Merah)")
@@ -320,30 +318,45 @@ elif menu == STATISTIK:
     tab_stat, tab_corr = st.tabs(["Statistik deskriptif", "Korelasi Pearson"])
     
     with tab_stat:
-        st.subheader("Ringkasan Statistik Deskriptif (216 Observasi Jawa Barat)")
         desc_path = os.path.join(BASE_DIR, 'tabel_statistik_deskriptif.csv')
         if os.path.exists(desc_path):
             df_desc = pd.read_csv(desc_path)
-            st.dataframe(df_desc, use_container_width=True)
-            
-        st.markdown("""
-        **Poin Kunci Statistik Deskriptif:**
-        1. **Kecepatan Fixed Broadband Rata-rata ($31.15\\text{ Mbps}$)** lebih tinggi daripada **Mobile ($26.43\\text{ Mbps}$)**.
-        2. **Disparitas Jaringan Kabel Jauh Lebih Lebar**: Standar deviasi Fixed Broadband ($18.92\\text{ Mbps}$) lebih besar daripada Mobile ($13.55\\text{ Mbps}$), menunjukkan kesenjangan infrastruktur serat optik antarkota sangat tinggi.
-        3. **Kemiringan Distribusi (Right-Skewed)**: Skewness positif ($+0.78$ mobile, $+1.42$ fixed) menunjukkan bahwa sebagian besar kabupaten/kota berada pada kecepatan menengah ke bawah, dan ditarik ke kanan oleh kota-kota metropolitan berkecepatan tinggi.
-        """)
+            with st.container(border=True):
+                st.subheader("Ringkasan pengukuran")
+                st.caption("216 observasi di Jawa Barat")
+                st.dataframe(
+                    df_desc, width="stretch", hide_index=True, row_height=40,
+                    column_order=["Variabel", "N", "Mean", "Median", "Std Dev"],
+                    column_config={"Mean": "Rata-rata", "Std Dev": "Simpangan baku"},
+                )
+                with st.expander("Tabel lengkap: rentang, kuartil, dan distribusi"):
+                    st.dataframe(df_desc, width="stretch", hide_index=True, row_height=40)
+
+        with st.container(key="statistics-notes"):
+            st.subheader("Yang terlihat dari data")
+            st.markdown("""
+            **Rata-rata.** Kecepatan fixed broadband (31.15 Mbps) lebih tinggi daripada mobile (26.43 Mbps).
+
+            **Sebaran.** Simpangan baku fixed broadband (18.92 Mbps) lebih besar daripada mobile (13.55 Mbps), menunjukkan kesenjangan infrastruktur serat optik antarkota.
+
+            **Bentuk distribusi.** Skewness positif (+0.78 untuk mobile dan +1.42 untuk fixed) menunjukkan bahwa sebagian besar pengukuran berada di kecepatan menengah ke bawah, dengan ekor ditarik oleh kota metropolitan berkecepatan tinggi.
+            """)
         
     with tab_corr:
         st.subheader("Hasil Uji Korelasi Pearson (Uji Hipotesis)")
         c1, c2, c3 = st.columns(3)
-        c1.metric("Koefisien Korelasi (r)", "+ 0.8758", "Sangat Kuat & Positif")
-        c2.metric("Koefisien Determinasi (R²)", "76.70%", "Varians Terjelaskan")
-        c3.metric("Nilai Signifikansi (p-value)", "1.26e-69", "p < 0.001 (Signifikan)")
+        c1.metric("Koefisien korelasi (r)", "+0.8758")
+        c1.caption("Positif, sangat kuat")
+        c2.metric("Koefisien determinasi (R²)", "76.70%")
+        c2.caption("Varians terjelaskan")
+        c3.metric("Nilai p", "1.26e-69")
+        c3.caption("Signifikan (p < 0.001)")
         
         st.markdown("""
         **Keputusan Uji Statistik (Tingkat Signifikansi $\\alpha = 0.05$):**
-        - Karena $p\\text{-value} < 0.001 < 0.05$ dan $t_{\\text{hitung}} = 26.54 > t_{\\text{tabel}} = 1.97$, maka **Tolak $H_0$**.
-        - **Kesimpulan**: Terdapat hubungan linear positif yang **sangat kuat dan signifikan** antara kecepatan internet mobile dan fixed broadband di Provinsi Jawa Barat.
+
+        1. Karena $p\\text{-value} < 0.001 < 0.05$ dan $t_{\\text{hitung}} = 26.54 > t_{\\text{tabel}} = 1.97$, maka **Tolak $H_0$**.
+        2. **Kesimpulan**: Terdapat hubungan linear positif yang **sangat kuat dan signifikan** antara kecepatan internet mobile dan fixed broadband di Provinsi Jawa Barat.
         """)
         
         heatmap_path = os.path.join(VIS_DIR, '06_heatmap_korelasi_pearson.png')
@@ -360,10 +373,10 @@ elif menu == PROBABILITAS:
     parameter populasi, simulasi numerik Monte Carlo, serta pengujian hipotesis komparatif antara mobile broadband dan fixed broadband.
     """)
     
-    tab_est, tab_hip, tab_sim = st.tabs(["📐 Estimasi Parameter & CI", "🧪 Uji Hipotesis Inferensial", "🎰 Simulasi Monte Carlo (NumPy)"])
+    tab_est, tab_hip, tab_sim = st.tabs(["Estimasi parameter", "Uji hipotesis", "Simulasi Monte Carlo"])
     
     with tab_est:
-        st.subheader("1. Estimasi Parameter Populasi & Interval Kepercayaan")
+        st.subheader("Estimasi parameter dan interval kepercayaan")
         est_file = os.path.join(BASE_DIR, 'tabel_estimasi_parameter.csv')
         if os.path.exists(est_file):
             df_est = pd.read_csv(est_file)
@@ -371,16 +384,18 @@ elif menu == PROBABILITAS:
             
         st.markdown("""
         **Interpretasi Estimasi Parameter:**
-        - **Mobile Broadband**: Rata-rata populasi diestimasi sebesar **26.43 Mbps** dengan margin standar error **0.922 Mbps**. Kami yakin 95% bahwa rata-rata kecepatan mobile sebenarnya di Jawa Barat berada pada rentang **[24.61, 28.25] Mbps**.
-        - **Fixed Broadband**: Rata-rata populasi diestimasi sebesar **31.15 Mbps** dengan standar error **1.287 Mbps**. Dengan tingkat kepercayaan 95%, rata-rata fixed broadband berada pada rentang **[28.61, 33.69] Mbps**.
+
+        1. **Mobile Broadband**: Rata-rata populasi diestimasi sebesar **26.43 Mbps** dengan margin standar error **0.922 Mbps**. Kami yakin 95% bahwa rata-rata kecepatan mobile sebenarnya di Jawa Barat berada pada rentang **[24.61, 28.25] Mbps**.
+        2. **Fixed Broadband**: Rata-rata populasi diestimasi sebesar **31.15 Mbps** dengan standar error **1.287 Mbps**. Dengan tingkat kepercayaan 95%, rata-rata fixed broadband berada pada rentang **[28.61, 33.69] Mbps**.
         """)
         
     with tab_hip:
-        st.subheader("2. Pengujian Hipotesis Komparatif (Paired Sample t-Test)")
+        st.subheader("Uji t berpasangan")
         st.markdown(r"""
         **Rumusan Hipotesis:**
-        - $H_0: \mu_{\text{fixed}} - \mu_{\text{mobile}} = 0$ (Tidak terdapat perbedaan rata-rata kecepatan antara Fixed dan Mobile broadband)
-        - $H_1: \mu_{\text{fixed}} - \mu_{\text{mobile}} > 0$ (Kecepatan Fixed Broadband secara signifikan lebih tinggi dibanding Mobile Broadband)
+
+        1. $H_0: \mu_{\text{fixed}} - \mu_{\text{mobile}} = 0$ (Tidak terdapat perbedaan rata-rata kecepatan antara Fixed dan Mobile broadband)
+        2. $H_1: \mu_{\text{fixed}} - \mu_{\text{mobile}} > 0$ (Kecepatan Fixed Broadband secara signifikan lebih tinggi dibanding Mobile Broadband)
         """)
         
         hip_file = os.path.join(BASE_DIR, 'tabel_pengujian_hipotesis.csv')
@@ -389,17 +404,20 @@ elif menu == PROBABILITAS:
             st.dataframe(df_hip, use_container_width=True)
             
         c_t1, c_t2, c_t3 = st.columns(3)
-        c_t1.metric("Nilai t-hitung", "7.2067", "df = 215")
-        c_t2.metric("p-value", "4.79e-12", "p < 0.001 (Signifikan)")
-        c_t3.metric("Effect Size (Cohen's d)", "0.4904", "Medium Effect")
-        
-        st.success(r"""
+        c_t1.metric("Nilai t hitung", "7.2067")
+        c_t1.caption("Derajat bebas: 215")
+        c_t2.metric("Nilai p", "4.79e-12")
+        c_t2.caption("Signifikan (p < 0.001)")
+        c_t3.metric("Ukuran efek (Cohen's d)", "0.4904")
+        c_t3.caption("Efek sedang")
+
+        st.markdown(r"""
         **Keputusan Uji ($\alpha = 0.05$): Tolak $H_0$**.  
         Terdapat bukti empiris yang sangat kuat bahwa kecepatan Fixed Broadband secara signifikan lebih tinggi sebesar rata-rata **4.72 Mbps** dibandingkan Mobile Broadband di Jawa Barat.
         """)
 
     with tab_sim:
-        st.subheader("3. Simulasi Probabilitas Monte Carlo (10.000 Iterasi)")
+        st.subheader("Simulasi Monte Carlo (10.000 iterasi)")
         st.write("Simulasi menggunakan pembangkitan bilangan acak NumPy berdasarkan parameter distribusi empiris data Jawa Barat.")
         
         sim_file = os.path.join(BASE_DIR, 'tabel_simulasi_probabilitas.csv')
